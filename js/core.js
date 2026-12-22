@@ -13,6 +13,8 @@
   const needsSize = id => new Set(fees(id)).size > 1;
   const sizeInfo = id => S.sizes[id] || null;
   const unitInfo = id => S.units[id] || { unit: "개" };
+  // 장롱(쪽)·블라인드(2m)·물탱크(㎥)·쌀자루 분량처럼 개수가 아니라 재서 세는 것만 개수를 따로 묻는다. 나머지는 1개로 담고 결과에서 바꾼다.
+  const isMeasured = id => ["쪽", "묶음", "㎥", "자루"].includes(unitInfo(id).unit);
   const priceRange = id => {
     const paid = fees(id).filter(fee => fee !== null);
     return { min: paid.length ? Math.min(...paid) : null, max: paid.length ? Math.max(...paid) : null, hasFree: paid.length < fees(id).length };
@@ -23,7 +25,7 @@
     const info = sizeInfo(id);
     if (info && needsSize(id)) return info.opts[specIdx];
     const raw = byId[id].specs[specIdx][0];
-    return allFree(id) || raw === "모든 규격" ? "" : raw;
+    return allFree(id) || raw === "모든 규격" || raw.endsWith("당") ? "" : raw;   // '개당', '1채당'은 개수 단위에서 이미 보인다
   };
 
   // ── 검색: 띄어쓰기·기호를 지우고, 자모 단위로 한두 글자 틀린 것까지 찾는다 ──
@@ -68,8 +70,11 @@
     return P.items.map(x => ({ id: x.id, score: Math.min(...keysOf(x.id).map(key => scoreKey(query, key))) }))
       .filter(hit => hit.score < 99)
       .sort((left, right) => left.score - right.score || order(left.id) - order(right.id))
-      .slice(0, limit).map(hit => hit.id);
+      .slice(0, limit).map(hit => hit.id).sort((left, right) => (left === "other") - (right === "other"));   // 목록에 없는 물건은 맨 뒤
   }
+
+  // 이름이나 별명이 똑같은 물건이 딱 하나면 그 id
+  const exact = text => { const query = norm(text), hits = P.items.filter(x => keysOf(x.id).includes(query)); return query && hits.length === 1 ? hits[0].id : null; };
 
   // ── 담은 목록 계산 ── lines: [{id, spec, qty}]
   function summarize(lines) {
@@ -81,6 +86,6 @@
     return { rows, paid, free, total: paid.reduce((sum, row) => sum + row.subtotal, 0), count: rows.reduce((sum, row) => sum + row.qty, 0) };
   }
 
-  root.HS = { P, A, S, item, displayName, feeOf, fees, isFree, allFree, needsSize, sizeInfo, unitInfo, priceRange,
-    won, specLabel, norm, jamo, editDistance, search, summarize };
+  root.HS = { P, A, S, item, displayName, feeOf, fees, isFree, allFree, needsSize, sizeInfo, unitInfo, isMeasured, priceRange,
+    won, specLabel, norm, jamo, editDistance, search, exact, summarize };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -10,9 +10,9 @@
     sofa: `<g transform="translate(0 -25)"><path class="o" d="M40 70h240v60H40zM30 80h20v60H30zM270 80h20v60h-20zM50 130v18M270 130v18"/>
       <path class="o" d="M50 100h70v30H50zM125 100h70v30h-70zM200 100h70v30h-70z"/>${num(85, 85, 1)}${num(160, 85, 2)}${num(235, 85, 3)}</g>
       <text class="c" x="160" y="160" text-anchor="middle">세 자리면 세 사람</text>`,
-    wardrobe: `<path class="o" d="M30 40h90v120H30zM120 40h90v120h-90zM210 40h80v120h-80zM75 40v120M165 40v120M250 40v120"/>
-      <path class="hl" d="M120 40h90v120h-90z"/>${arrowH(120, 210, 30, "한 쪽 폭")}
-      <text class="c" x="165" y="178" text-anchor="middle">떼어지는 한 덩어리 = 한 쪽</text>`,
+    wardrobe: `<path class="o" d="M20 44h84v110H20zM62 44v110M118 44h84v110h-84zM160 44v110M216 44h84v110h-84zM258 44v110"/>
+      <path class="hl" d="M20 44h84v110H20z"/>${arrowH(20, 104, 34, "한 쪽 폭")}${num(62, 100, 1)}${num(160, 100, 2)}${num(258, 100, 3)}
+      <text class="c" x="160" y="177" text-anchor="middle">문은 여섯이지만 세 쪽입니다</text>`,
     desk: `<path class="o" d="M30 60h260v12H30zM40 72h60v80H40zM220 72h60v80h-60zM40 98h60M40 124h60M220 98h60M220 124h60"/>
       <text class="c" x="160" y="120" text-anchor="middle">양쪽에 서랍</text><text class="c" x="160" y="176" text-anchor="middle">서랍이 한쪽에만 있으면 작은 책상</text>`,
     bookshelf: `<path class="o" d="M80 30h100v120H80zM80 60h100M80 90h100M80 120h100"/>${arrowH(80, 180, 22, "폭 90cm")}

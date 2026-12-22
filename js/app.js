@@ -4,7 +4,7 @@
   const main = doc.getElementById("app"), bar = doc.getElementById("cartBar"), back = doc.getElementById("backBtn");
   const STACK_KEY = "hs_ask_stack";
   // 화면별 논리상 앞 화면(뒤로 갈 기록이 없을 때 쓴다)
-  const parentOf = (name, args) => ({ group: "#/", size: "#/", unsure: `#/size/${args[0]}`, cart: "#/", result: "#/cart",
+  const parentOf = (name, args) => ({ group: "#/", size: "#/", result: "#/",
     count: HS.item(args[0]) && HS.needsSize(args[0]) ? `#/size/${args[0]}` : "#/" })[name] || "#/";
 
   const readStack = () => { try { return JSON.parse(root.sessionStorage.getItem(STACK_KEY) || "[]"); } catch (err) { return []; } };
@@ -21,17 +21,34 @@
     return { name: parts[0] || "home", args: parts.slice(1) };
   }
 
+  // #/add/물건/크기: 담고 결과로 바꿔치기한다. 기록에 남지 않으므로 뒤로 가기를 눌러도 또 담기지 않는다.
+  function addAndShow([id, specText, qtyText]) {
+    const spec = Number(specText), item = HS.item(id), qty = Math.max(1, Math.min(99, Math.round(Number(qtyText)) || 1));
+    if (!item || !item.specs[spec]) { root.location.replace("#/"); return; }
+    const done = root.CART.add(id, spec, qty);
+    if (qtyText) root.CART.set(id, spec, qty);   // 개수를 직접 고른 것은 고른 대로
+    try { root.sessionStorage.removeItem("hs_ask_query"); } catch (err) { /* 무시 */ }
+    root.location.replace("#/result");
+    if (done === "same" && !qtyText) toast("이미 담은 물건이에요. 개수는 여기서 바꿔 주세요.");
+  }
+
   function render(focusSel) {
     const route = parse(), make = root.SCREENS[route.name];
+    if (route.name === "add") { addAndShow(route.args); return; }
+    if (route.name === "cart") { root.location.replace("#/result"); return; }   // 예전 주소
+    if (route.name === "unsure") { root.location.replace(`#/size/${route.args[0]}`); return; }
     const screen = make && route.name !== "copyText" ? make(...route.args) : null;
     if (!screen) { root.location.replace("#/"); return; }
+    const keepTop = focusSel ? root.scrollY : 0;
     main.innerHTML = screen.html;
     doc.title = `${screen.title} | 홍성군 대형폐기물 도우미`;
     back.hidden = route.name === "home";
     if (screen.after) screen.after(main);
     paintBar(route.name);
     const target = focusSel && main.querySelector(focusSel);
-    if (target && !target.disabled) { target.focus(); return; }
+    if (focusSel) root.scrollTo(0, keepTop);
+    if (target && !target.disabled) { target.focus({ preventScroll: true }); return; }
+    if (focusSel) return;
     root.scrollTo(0, 0);
     const title = main.querySelector("#pageTitle");
     if (title && (route.name !== "home" || readStack().length > 1)) title.focus({ preventScroll: true });
@@ -39,7 +56,7 @@
 
   function paintBar(name) {
     const sum = root.CART.summary();
-    const show = sum.rows.length > 0 && name !== "cart" && name !== "result";
+    const show = sum.rows.length > 0 && name !== "result";
     bar.hidden = !show;
     doc.body.classList.toggle("has-bar", show);
     if (!show) return;
@@ -70,8 +87,15 @@
     area.remove();
   }
 
-  root.APP = { refresh: focusSel => render(focusSel), copy, toast };
-  root.addEventListener("hashchange", () => { track(root.location.hash || "#/"); render(); });
-  track(root.location.hash || "#/");
+  // 휴대폰의 보내기 창(문자·카톡)을 띄우고, 없는 기기에서는 복사한다
+  async function share(text) {
+    if (!root.navigator.share) { copy(text); return; }
+    try { await root.navigator.share({ title: "홍성군 대형폐기물 버리기", text }); } catch (err) { if (err.name !== "AbortError") copy(text); }
+  }
+
+  root.APP = { refresh: focusSel => render(focusSel), copy, share, toast };
+  const isPassing = () => /^#\/(add|cart|unsure)(\/|$)/.test(root.location.hash);
+  root.addEventListener("hashchange", () => { if (!isPassing()) track(root.location.hash || "#/"); render(); });
+  if (!isPassing()) track(root.location.hash || "#/");
   render();
 })(window);

@@ -29,7 +29,7 @@
 
 <footer class="cart-bar" id="cartBar" hidden>
   <p id="barText"></p>
-  <a class="btn primary" href="#/cart">담은 목록 보기</a>
+  <a class="btn primary" href="#/result">값과 버리는 방법 보기</a>
 </footer>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript><p class="wrap">이 페이지는 자바스크립트가 켜져 있어야 합니다. 홍성군청 환경과 041-630-1350으로 문의해 주세요.</p></noscript>
@@ -39,17 +39,19 @@
 <script src="data/contacts.js"></script>
 <script src="data/ask.js"></script>
 <script src="data/ask-sizes.js"></script>
+<script src="data/pickup.js"></script>
 <script src="js/core.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/pics.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/ways.js"></script>
 <script src="js/screens-find.js"></script>
 <script src="js/screens-pick.js"></script>
-<script src="js/screens-done.js"></script>
+<script src="js/screens-result.js"></script>
 <script src="js/app.js"></script>
 <script>
 // 신호가 끊겨 파일을 다 못 받았을 때: 빈 화면 대신 안내와 다시 불러오기 단추
-if (!(window.PRICELIST && window.PPEGGI && window.CONTACTS && window.HS && window.UI && window.CART && window.SCREENS && window.SCREENS.result && window.APP && document.getElementById("pageTitle")))
+if (!(window.PRICELIST && window.PPEGGI && window.CONTACTS && window.PICKUP && window.HS && window.UI && window.CART && window.SCREENS && window.WAYS && window.SCREENS.result && window.APP && document.getElementById("pageTitle")))
   document.getElementById("app").innerHTML = '<h1>화면을 다 불러오지 못했어요</h1><p class="lede">인터넷 연결이 잠깐 끊긴 것 같습니다. 아래 단추를 눌러 주세요.</p>' +
     '<button type="button" class="btn primary" onclick="location.reload()">다시 불러오기</button>' +
     '<p class="lede">계속 안 되면 홍성군청 환경과 <a href="tel:0416301350">041-630-1350</a>으로 전화해 주세요.</p>';

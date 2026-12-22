@@ -6,8 +6,8 @@ cd "$(dirname "$0")"
 DIR="$(pwd)"
 NODE="$(command -v node || true)"
 CF="$(command -v cloudflared || true)"
-[ -n "$NODE" ] || { echo "node 를 찾을 수 없습니다. ./setup-mac.sh 를 먼저 실행하세요."; exit 1; }
-[ -n "$CF" ]   || { echo "cloudflared 를 찾을 수 없습니다. ./setup-mac.sh 를 먼저 실행하세요."; exit 1; }
+[ -n "$NODE" ] || { echo "node 를 찾을 수 없습니다. brew install node cloudflared 를 먼저 실행하세요."; exit 1; }
+[ -n "$CF" ]   || { echo "cloudflared 를 찾을 수 없습니다. brew install node cloudflared 를 먼저 실행하세요."; exit 1; }
 AGENTS="$HOME/Library/LaunchAgents"
 mkdir -p "$AGENTS"
 

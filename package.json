@@ -1,12 +1,14 @@
 {
   "name": "hongseong-waste-guide",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "홍성군 대형폐기물 배출 도우미 (스티커·빼기 앱 안내, Ollama 비전 분류)",
+  "description": "홍성군 대형폐기물 배출 도우미 (질문으로 수수료와 내놓는 방법 안내)",
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "mock": "MOCK_AI=1 node server.mjs"
+    "test": "node tests/run.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

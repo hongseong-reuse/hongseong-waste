@@ -1,0 +1,13 @@
+[
+  ["소파", "sofa"], ["쇼파", "sofa"], ["쇼 파", "sofa"], ["소퐈", "sofa"], ["리클라이너", "sofa"],
+  ["장롱", "wardrobe"], ["장농", "wardrobe"], ["옷장", "wardrobe"], ["장 롱", "wardrobe"], ["붙박이장", "wardrobe"],
+  ["티비", "tv"], ["TV", "tv"], ["tv", "tv"], ["테레비", "tv"], ["텔레비젼", "tv"], ["텔레비전", "tv"],
+  ["냉장고", "fridge"], ["김치냉장고", "fridge"], ["냉장구", "fridge"],
+  ["매트리스", "mattress"], ["메트리스", "mattress"], ["침대", "bed"], ["의자", "chair"],
+  ["에어콘", "aircon"], ["에어컨", "aircon"], ["전자렌지", "microwave"], ["전자레인지", "microwave"],
+  ["씽크대", "sink"], ["싱크대", "sink"], ["런닝머신", "treadmill"], ["러닝머신", "treadmill"],
+  ["카페트", "carpet"], ["카펫", "carpet"], ["이불", "bedding"], ["세탁기", "washer"], ["자전거", "bicycle"],
+  ["피아노", "piano"], ["캐비넷", "filecabinet"], ["캐비닛", "filecabinet"], ["가스렌지", "gasrange"], ["가스레인지", "gasrange"],
+  ["전기장판", "eblanket"], ["안마의자", "massagechair"], ["변기", "toilet"], ["밥솥", "ricecooker"], ["컴퓨터", "pc"],
+  ["책상", "desk"], ["식탁", "diningtable"], ["서랍장", "drawerchest"], ["신발장", "shoerack"], ["항아리", "jar"]
+]

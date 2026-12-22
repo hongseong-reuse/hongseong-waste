@@ -62,61 +62,57 @@ def run_view(browser, name, w, h, scheme):
     page.goto(BASE); page.evaluate("localStorage.clear(); sessionStorage.clear()"); page.goto(BASE + "#/"); page.reload()
     page.wait_for_selector("#pageTitle"); audit(page, f"{name} 첫 화면"); shot("1_home"); full("home")
 
-    # 가: 소파 한 개 (자주 버리는 물건 → 크기 → 개수 → 담기 → 결과)
-    page.click("a.tile:text-is('소파')"); page.wait_for_selector(".opts")
-    assert focused_is_title(page), "크기 화면에서 제목 초점"
-    audit(page, f"{name} 소파 크기"); shot("2_size"); full("size_sofa")
-    page.click("a.opt:has-text('두세 사람')"); page.click("#addBtn"); page.wait_for_selector(".lines")
-    page.click("a:has-text('내놓는 방법 보기')"); page.wait_for_selector(".methods")
-    assert "4,000원" in page.inner_text("h1"), "소파 4,000원"
-    audit(page, f"{name} 소파 결과"); full("result_sofa")
-    page.click(".towns summary"); page.wait_for_selector(".town-grid a")
-    assert page.locator(".town-grid a").count() == 11 and page.locator(".town-grid a").last.get_attribute("href") == "tel:0416309611", "읍·면 전화 11개"
-    audit(page, f"{name} 읍·면 전화"); full("towns")
-    page.go_back(); page.wait_for_selector(".lines"); page.go_back(); page.wait_for_selector("#addBtn")
-    assert page.inner_text("#qty") == "1", "뒤로 가면 개수 화면"
-    page.evaluate("localStorage.clear()")
+    def fresh():
+        page.evaluate("localStorage.clear(); sessionStorage.clear()"); page.goto(BASE + "#/"); page.reload(); page.wait_for_selector("#pageTitle")
+    tile = lambda text: page.click(f"a.tile:has(b:text-is('{text}'))")
+    h1 = lambda: page.inner_text("h1").replace("\n", " ")
 
-    # 나: 장롱 세 쪽 (검색 '장농' → 크기 → +2 → 담기)
-    page.goto(BASE + "#/"); page.reload(); page.fill("#q", "장농"); page.wait_for_selector("#results a")
-    page.click("#results a:has-text('장롱')"); page.click("a.opt:has-text('90cm 이상')")
-    assert "쪽" in page.inner_text("h1"), "쪽 수 질문"
-    page.click("[data-delta='1']"); page.click("[data-delta='1']")
-    assert "× 3쪽 = 36,000원" in page.inner_text("#calc"), page.inner_text("#calc")
-    audit(page, f"{name} 장롱 개수"); full("count_wardrobe")
-    page.click("#addBtn"); page.wait_for_selector(".lines"); page.reload(); page.wait_for_selector(".lines")
-    assert "36,000원" in page.inner_text(".total"), "새로 고쳐도 장롱 3쪽 유지"
-    page.click("a:has-text('내놓는 방법 보기')"); page.wait_for_selector(".methods")
-    assert "장농" in page.inner_text(".bill"), "스티커 이름 안내"
-    page.evaluate("localStorage.clear()")
+    # 가: 소파 한 개. 두 번 누르면 결과. 사는 곳을 고르면 전화와 수거업체가 나오고, 뒤로 가서 크기를 바꾸면 한 줄만 남는다
+    fresh(); tile("소파"); page.wait_for_selector(".opts"); assert focused_is_title(page), "크기 화면에서 제목 초점"
+    audit(page, f"{name} 소파 크기"); shot("2_size"); page.click(".unsure summary"); audit(page, f"{name} 잘 모르겠어요"); full("size_sofa")
+    page.click("a.opt:has-text('두세 사람')"); page.wait_for_selector(".lines"); assert "4,000원" in h1(), h1()
+    audit(page, f"{name} 소파 결과(읍·면 고르기 전)"); full("result_before_town")
+    page.click(".town-pick button:text-is('홍성읍')"); page.wait_for_selector(".town-now")
+    hrefs = [a.get_attribute("href") for a in page.locator(".todo a.call").all()]
+    assert hrefs == ["tel:0416309190", "tel:0416309601", "tel:0416343999", "tel:0416347554"], f"홍성읍 전화 {hrefs}"
+    audit(page, f"{name} 소파 결과(홍성읍)"); shot("3_result"); full("result_sofa")
+    page.click("[data-way='app']"); page.wait_for_selector(".paths"); assert page.locator(".todo > li").count() == 4, "앱 순서 4단계"
+    audit(page, f"{name} 빼기 앱"); full("result_app"); page.click("[data-way='sticker']")
+    page.go_back(); page.wait_for_selector(".opts"); page.click("a.opt:has-text('네다섯 사람')"); page.wait_for_selector(".lines")
+    assert page.locator(".line").count() == 1 and "6,000원" in h1(), "크기를 바꾸면 한 줄"
+    page.reload(); page.wait_for_selector(".town-now"); assert "6,000원" in h1(), "새로 고쳐도 남는다"
 
-    # 다: 냉장고 + 의자 두 개 (면제 섞임, 더 버릴 것이 있어요, 합계 막대)
-    page.goto(BASE + "#/"); page.reload(); page.click("a.tile:text-is('냉장고')"); page.click("#addBtn"); page.wait_for_selector(".lines")
-    page.click("a:has-text('더 버릴 것이 있어요')"); page.wait_for_selector("#cartBar:not([hidden])")
-    page.click("a.tile:text-is('의자')"); page.click("a.opt:has-text('보통 의자')"); page.click("[data-delta='1']")
-    audit(page, f"{name} 의자 개수(합계 막대)"); full("count_chair_bar")
-    page.click("#addBtn"); page.wait_for_selector(".lines")
-    audit(page, f"{name} 담은 목록"); shot("3_cart"); full("cart")
-    page.click("a:has-text('내놓는 방법 보기')"); page.wait_for_selector(".card.free")
-    assert "8,000원" in page.inner_text("h1") and "1599-0903" in page.inner_text(".card.free"), "냉장고+의자 결과"
-    audit(page, f"{name} 결과"); shot("4_result"); full("result_mix")
-    page.screenshot(path=f"{SHOTS}/4_result_full.png", full_page=True) if SHOTS and name == "390" else None
-    page.click("#copyBtn"); page.wait_for_timeout(300)
-    page.evaluate("localStorage.clear()")
+    # 나: 이사. 장롱 세 쪽 + 의자 네 개 + 냉장고
+    page.click("#moreBtn"); page.wait_for_selector("#cartBar:not([hidden])"); audit(page, f"{name} 첫 화면(담은 것 있음)")
+    page.fill("#q", "장농"); page.keyboard.press("Enter"); page.wait_for_selector(".opts"); audit(page, f"{name} 장롱 크기"); full("size_wardrobe")
+    page.click("a.opt:has-text('90cm 이상')"); page.wait_for_selector(".keys"); audit(page, f"{name} 장롱 쪽 수"); full("count_wardrobe")
+    page.click(".key:has-text('3쪽')"); page.wait_for_selector(".lines"); assert "42,000원" in h1(), h1()
+    page.click("#moreBtn"); tile("의자"); page.click("a.opt:has-text('보통 의자')"); page.wait_for_selector(".lines")
+    page.fill(".line[data-id='chair'] .qty", "4"); page.keyboard.press("Enter"); page.keyboard.press("Tab"); page.wait_for_function("document.querySelector('h1').innerText.includes('58,000원')")
+    page.click("#moreBtn"); tile("냉장고"); page.wait_for_selector(".card.free"); assert "냉장고는 따로 부르세요" in page.inner_text(".card.free h2").replace("\n", " ")
+    audit(page, f"{name} 여러 물건 결과"); shot("4_mix"); full("result_mix")
+    page.click(".line[data-id='sofa'] [data-remove]"); page.wait_for_function("document.querySelector('h1').innerText.includes('52,000원')")
+    page.click("#clearBtn"); page.click("#clearBtn"); page.wait_for_selector(".grid"); assert page.locator("#cartBar").is_hidden(), "모두 지우기"
 
-    # 라: 이름을 모르는 물건 (쓰임새 → 물건 → 담기), 잘 모르겠어요, 글쇠만으로 조작
-    page.goto(BASE + "#/"); page.reload(); page.click("a.row-btn:has-text('운동·취미·아이 용품')"); page.wait_for_selector(".rows")
-    audit(page, f"{name} 쓰임새 갈래"); full("group_hobby")
-    page.click("a.row-btn:has-text('유모차')"); page.click("#addBtn"); page.wait_for_selector(".lines")
-    page.goto(BASE + "#/unsure/bed"); page.wait_for_selector(".range"); audit(page, f"{name} 잘 모르겠어요"); full("unsure_bed")
-    page.click("#backBtn"); page.wait_for_selector("h1")
-    page.goto(BASE + "#/"); page.reload(); page.focus("#q"); page.keyboard.type("티비"); page.keyboard.press("Enter")
-    page.keyboard.press("Enter"); page.wait_for_selector("#addBtn"); page.focus("#addBtn"); page.keyboard.press("Enter"); page.wait_for_selector(".lines")
-    assert "텔레비전" in page.inner_text(".lines"), "글쇠로 텔레비전 담기"
+    # 다: 수수료 없는 가전. 냉장고는 바로 예약, 선풍기 하나는 5개부터라고 알리고, 가스오븐은 받지 않는다고 알린다
+    fresh(); tile("냉장고"); page.wait_for_selector(".card.free"); assert "수수료 없이" in h1() and page.locator(".notes li").count() == 0, "냉장고"
+    audit(page, f"{name} 냉장고 결과"); full("result_fridge")
+    fresh(); page.fill("#q", "선풍기"); page.keyboard.press("Enter"); page.wait_for_selector(".lines"); assert "5개부터" in h1(), h1()
+    audit(page, f"{name} 선풍기 결과"); full("result_fan"); page.fill(".qty", "5"); page.keyboard.press("Tab"); page.wait_for_function("document.querySelector('h1').innerText.includes('수수료 없이')")
+    fresh(); page.goto(BASE + "#/add/gasoven/0"); page.wait_for_selector(".notes"); assert "가스를 쓰는" in page.inner_text(".notes") and page.locator(".card.free a.call").count() == 0, "가스오븐"
+    fresh(); page.goto(BASE + "#/add/massagechair/0"); page.wait_for_selector(".line-tip"); assert "1599-0903" in page.inner_text(".line-tip"), "안마의자 안내"
+
+    # 라: 전화부터 묻는 사람, 이름을 모르는 사람, 글쇠만 쓰는 사람
+    fresh(); page.fill("#q", "광천"); page.wait_for_selector("#results .calls"); assert "041-630-9294" in page.inner_text("#results") and "041-634-7554" in page.inner_text("#results"), "광천읍 검색"
+    audit(page, f"{name} 읍·면 검색"); full("search_town"); fresh(); page.click(".town-pick button:text-is('결성면')"); page.wait_for_selector(".town-now")
+    assert page.locator(".calls a.call").count() == 2, "결성면은 대표전화와 수거업체"; audit(page, f"{name} 첫 화면 전화")
+    fresh(); page.click("a.row-btn:has-text('운동·취미·아이 용품')"); page.wait_for_selector(".rows"); audit(page, f"{name} 쓰임새 갈래"); full("group_hobby")
+    page.click("a.row-btn:has-text('유모차')"); page.wait_for_selector(".lines"); assert "6,000원" in h1(), h1()
+    fresh(); page.focus("#q"); page.keyboard.type("티비"); page.keyboard.press("Enter"); page.wait_for_selector(".lines"); assert "31인치" in page.inner_text(".notes"), "글쇠로 텔레비전"
+    page.goto(BASE + "#/cart"); page.wait_for_selector(".lines"); page.goto(BASE + "#/unsure/bed"); page.wait_for_selector(".opts")   # 예전 주소
     for gid in ["sit", "store", "table", "electric", "bath", "deco"]:
         page.goto(BASE + f"#/group/{gid}"); page.wait_for_selector(".rows"); audit(page, f"{name} 갈래 {gid}")
-    for sid in ["wardrobe", "bookshelf", "chair", "shoerack", "table", "desk", "boiler"]:
-        if sid == "table": sid = "diningtable"
+    for sid in ["bookshelf", "chair", "shoerack", "diningtable", "desk", "boiler"]:
         page.goto(BASE + f"#/size/{sid}"); page.wait_for_selector(".opts"); audit(page, f"{name} 크기 {sid}"); full(f"size_{sid}")
     if errors: problems.append(f"[{name}] 콘솔 오류: {errors}")
     if external: problems.append(f"[{name}] 외부 요청: {sorted(set(external))}")
@@ -125,13 +121,13 @@ def run_view(browser, name, w, h, scheme):
 
 def run_broken(browser):
     """파일 하나를 못 받은 경우: 어느 파일이 빠져도 빈 화면 대신 다시 불러오기 단추가 나와야 한다."""
-    for missing in ["data/pricelist.js", "data/ask.js", "js/core.js", "js/ui.js", "js/cart.js", "js/screens-find.js", "js/screens-done.js", "js/app.js"]:
+    for missing in ["data/pricelist.js", "data/ask.js", "js/core.js", "js/ui.js", "js/cart.js", "js/screens-find.js", "js/screens-result.js", "js/ways.js", "data/pickup.js", "js/app.js"]:
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.route(f"**/{missing}", lambda route: route.abort()); page.goto(BASE)
         if not page.locator("button:has-text('다시 불러오기')").is_visible(): problems.append(f"{missing}를 못 받으면 안내가 없음")
         if SHOTS and missing == "js/ui.js": page.screenshot(path=f"{SHOTS}/broken.png")
         page.close()
-    notes.append("파일을 못 받은 경우 8가지: 안내 나옴")
+    notes.append("파일을 못 받은 경우 10가지: 안내 나옴")
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()

@@ -38,8 +38,16 @@ window.ASK = {
     gasoven: "가스오븐레인지", aircon: "에어컨·온풍기", carpet: "카펫", treadmill: "러닝머신",
     filecabinet: "캐비닛(철제 사물함)", toilet: "변기", drawer: "서랍(한 개씩 뺀 것)", other: "목록에 없는 큰 물건",
     tvstand: "텔레비전 받침대(거실장)", audio: "전축·오디오", cassette: "카세트·라디오", video: "비디오·DVD",
-    organ: "전자오르간", extinguisher: "소화기", printer: "프린터", fax: "팩스", lowtable: "밥상", lampframe: "형광등 틀·조명",
+    organ: "전자오르간", eblanket: "전기장판·전기담요", extinguisher: "소화기", printer: "프린터", fax: "팩스", lowtable: "밥상", lampframe: "형광등 틀·조명",
     cabinet: "장식장·찬장", towelbox: "욕실 수건함", ironboard: "다리미판", mixer: "믹서·녹즙기", brokenglass: "깨진 유리"
+  },
+
+  // 이름만으로는 무엇인지 알기 어려운 물건의 한 줄 설명(목록에서 이름 아래에 보인다)
+  hints: {
+    mungap: "안방에 두는 낮고 긴 장", cabinet: "그릇이나 장식품을 넣는 유리문 장", gyojasang: "여럿이 둘러앉는 접이식 큰 상",
+    lowtable: "바닥에 앉아 먹는 작은 상", coffeetable: "소파 앞에 두는 낮은 탁자", jademat: "옥이나 돌이 든 따뜻한 매트",
+    eblanket: "전기로 따뜻해지는 장판이나 요", bookstand: "책상 위에 올리는 작은 것", displayrack: "물건을 올려 두는 선반",
+    towelbox: "욕실 벽에 붙이는 작은 장", spinner: "빨래 물기만 빼는 기계", linoleum: "방바닥에 까는 것", other: "쌀자루(80kg) 크기로 셉니다"
   },
 
   // pricelist.js aliases에 더해 군민이 흔히 쓰는 말과 틀리기 쉬운 표기
@@ -51,10 +59,10 @@ window.ASK = {
     microwave: ["전자레인지", "전자렌지", "렌지"], sink: ["싱크대", "씽크대", "개수대"], toilet: ["변기", "양변기", "좌변기"],
     treadmill: ["러닝머신", "런닝머신", "런닝기계"], pc: ["컴퓨터", "피씨", "pc"], carpet: ["카펫", "카페트", "양탄자", "러그"],
     bedding: ["이불", "요", "베개", "솜이불", "담요"], filecabinet: ["캐비닛", "캐비넷", "철제장", "사물함"],
-    drawerchest: ["서랍장", "수납장", "협탁"], desk: ["책상", "공부책상", "컴퓨터책상"], diningtable: ["식탁", "식탁테이블"],
+    drawerchest: ["서랍장", "수납장", "협탁", "낮은장"], desk: ["책상", "공부책상", "컴퓨터책상"], diningtable: ["식탁", "식탁테이블"],
     chair: ["의자", "사무용의자", "식탁의자", "흔들의자"], bicycle: ["자전거", "어린이자전거", "아동자전거"],
     gasrange: ["가스레인지", "가스렌지", "가스곤로", "곤로"], piano: ["피아노", "그랜드피아노", "업라이트피아노"],
-    eblanket: ["전기장판", "전기요", "전기매트", "전기담요"], massagechair: ["안마의자", "안마기"],
+    eblanket: ["전기장판", "전기요", "전기매트", "전기담요", "온열매트", "온수매트", "카본매트", "찜질매트"], jademat: ["옥매트", "옥돌매트", "돌매트", "온열매트", "흙침대매트"], mungap: ["문갑", "반닫이", "낮은장"], massagechair: ["안마의자", "안마기"],
     other: ["목재", "철제", "잡동사니", "기타", "그외"], dresser: ["화장대", "경대"], jar: ["항아리", "장독", "옹기", "독"],
     stroller: ["유모차", "유아차"], washbasin: ["세면대", "세면기"], boiler: ["보일러", "온수기", "기름보일러"]
   }

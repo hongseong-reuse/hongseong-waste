@@ -16,7 +16,7 @@ const REF = refCtx.window.PRICELIST;
 // 페이지 코드는 브라우저와 같은 순서로 읽는다(window = 전역).
 const ctx = vm.createContext({});
 ctx.window = ctx;
-for (const file of ["data/pricelist.js", "data/ppeggi.js", "data/contacts.js", "data/ask.js", "data/ask-sizes.js", "js/core.js", "js/ui.js"])
+for (const file of ["data/pricelist.js", "data/ppeggi.js", "data/contacts.js", "data/ask.js", "data/ask-sizes.js", "data/pickup.js", "js/core.js", "js/ui.js"])
   load(ctx, path.join(pub, file));
 const HS = ctx.HS, UI = ctx.UI;
 
@@ -54,7 +54,7 @@ const reach = new Set();
 for (const group of HS.A.groups) for (const section of group.sections) for (const id of section.items) {
   check(Boolean(HS.item(id)), `갈래 ${group.id}의 없는 id ${id}`);
   reach.add(id);
-  check(UI.itemHref(id) === (HS.needsSize(id) ? `#/size/${id}` : `#/count/${id}/0`), `${id} 이동 주소`);
+  check(UI.itemHref(id) === (HS.needsSize(id) ? `#/size/${id}` : HS.isMeasured(id) ? `#/count/${id}/0` : `#/add/${id}/0`), `${id} 이동 주소`);
 }
 const missing = REF.items.filter(item => !reach.has(item.id)).map(item => item.id);
 check(missing.length === 0, "쓰임새로 못 닿는 품목: " + missing.join(","));
@@ -94,8 +94,36 @@ const towns = ctx.CONTACTS.towns;
 check(towns.map(town => town.name).join() === TOWNS.join(), "읍·면 이름과 순서");
 towns.forEach((town, i) => check(town.phone === `041-630-${9601 + i}`, `${town.name} 전화 ${town.phone}`));
 
+// 7-3) 수거업체 구역: 홍성군 누리집 '대형폐기물 스티커'의 표와 같다(2026-12-23 확인)
+const HAUL = { hongju: ["홍성읍", "홍북읍", "금마면", "구항면"], woori: ["광천읍", "홍동면", "장곡면", "은하면", "결성면", "서부면", "갈산면"] };
+for (const [who, names] of Object.entries(HAUL)) names.forEach(name => check(towns.find(town => town.name === name).haul === who, `${name} 수거업체`));
+check(towns.filter(town => town.except).map(town => `${town.name}:${town.except.haul}:${town.except.places}`).join() ===
+  "홍성읍:woori:남장·학계·신성,구항면:woori:대정·지정·청광·신곡·마온", "마을에 따라 업체가 다른 곳");
+check(ctx.CONTACTS.haulers.hongju.phone === "041-634-3999" && ctx.CONTACTS.haulers.woori.phone === "041-634-7554", "수거업체 전화");
+towns.filter(town => town.direct).forEach(town => check(/^041-630-9\d{3}$/.test(town.direct) && town.direct !== town.phone && town.duty, `${town.name} 담당 전화`));
+check(towns.filter(town => !town.direct).map(town => town.name).join() === "홍동면,결성면,서부면", "담당이 공개되지 않은 곳은 대표전화만");
+
+// 7-4) 무상수거 분류: 수수료 없는 품목이 빠짐없이 한 번씩 들어 있다
+const PICK = ctx.PICKUP, classes = [...PICK.one, ...PICK.bySize, ...PICK.small, ...PICK.never];
+const freeIds = REF.items.filter(ref => ref.specs.some(([, fee]) => fee === null)).map(ref => ref.id);
+check(classes.length === new Set(classes).size && classes.slice().sort().join() === freeIds.slice().sort().join(), "무상수거 분류가 면제 품목과 다름");
+check(PICK.minSmall === 5 && PICK.never.includes("gasoven") && PICK.small.includes("fan") && PICK.one.includes("fridge") && PICK.one.includes("treadmill"), "무상수거 공식 기준");
+Object.keys(PICK.askFirst).forEach(id => check(REF.items.some(ref => ref.id === id && ref.specs.some(([, fee]) => fee !== null)), `${id}는 수수료가 있는 품목`));
+
+// 7-5) 검색: 정확히 맞는 이름은 바로, 목록에 없는 물건은 맨 뒤
+check(HS.exact("선풍기") === "fan" && HS.exact("쇼파") === "sofa" && HS.exact("온열매트") === null && HS.exact("") === null, "정확한 이름 찾기");
+for (const word of ["매트", "온열매트", "매트리스"]) { const ids = HS.search(word); check(ids.length > 1 ? ids.indexOf("other") < 0 || ids.indexOf("other") === ids.length - 1 : true, `${word}: 목록에 없는 물건이 맨 뒤`); }
+check(HS.search("매트")[0] === "mattress" && HS.search("전기장판")[0] === "eblanket", "흔한 이름이 먼저");
+check(UI.josa("냉장고", "은", "는") === "냉장고는" && UI.josa("선풍기, 냉장고", "은", "는").endsWith("는") && UI.josa("장농", "으로", "로") === "장농으로" && UI.josa("쇼파", "으로", "로") === "쇼파로" && UI.josa("서랍", "을", "를") === "서랍을", "조사");
+
+// 7-6) 누름 수: 자주 버리는 물건은 1~3번, 쓰임새로 찾아도 4번이면 결과
+const taps = id => (HS.A.popular.includes(id) ? 1 : 2) + (HS.needsSize(id) ? 1 : 0) + (HS.isMeasured(id) ? 1 : 0);
+const allTaps = REF.items.map(ref => taps(ref.id));
+check(Math.max(...allTaps) <= 4 && Math.max(...HS.A.popular.map(taps)) <= 3, "결과까지 누름 수");
+console.log(`결과까지 누름 수: 가장 짧게 ${Math.min(...allTaps)}번, 가장 길게 ${Math.max(...allTaps)}번, 평균 ${(allTaps.reduce((a, b) => a + b) / allTaps.length).toFixed(1)}번`);
+
 // 8) 인터넷 요청은 글꼴뿐: 코드에 fetch·XHR·외부 스크립트가 없다
-for (const file of ["js/core.js", "js/cart.js", "js/pics.js", "js/ui.js", "js/screens-find.js", "js/screens-pick.js", "js/screens-done.js", "js/app.js"])
+for (const file of ["js/core.js", "js/cart.js", "js/pics.js", "js/ui.js", "js/ways.js", "js/screens-find.js", "js/screens-pick.js", "js/screens-result.js", "js/app.js"])
   check(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(/.test(readFileSync(path.join(pub, file), "utf8")), `${file} 인터넷 요청 없음`);
 const html = readFileSync(path.join(pub, "index.html"), "utf8");
 const external = [...html.matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map(match => match[1]).filter(url => !/fonts\.(googleapis|gstatic)\.com/.test(url));

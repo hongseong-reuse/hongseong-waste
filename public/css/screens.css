@@ -115,6 +115,16 @@
 .notice { padding: 14px 16px; background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 12px; font-size: 17px; }
 .confirm { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--bg-2); border-radius: var(--radius); }
 
+/* 읍·면 전화번호 펼쳐 보기 */
+.towns { grid-column: 1 / -1; margin-top: 6px; }
+.towns summary { display: flex; align-items: center; min-height: 52px; color: var(--accent); font-weight: 700; cursor: pointer; list-style: none; }
+.towns summary::-webkit-details-marker { display: none; }
+.towns summary::after { content: "›"; margin-left: 8px; font-size: 22px; line-height: 1; transform: rotate(90deg); }
+.towns[open] summary::after { transform: rotate(-90deg); }
+.town-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-bottom: 6px; }
+.town-grid a { display: flex; flex-direction: column; justify-content: center; min-height: 64px; padding: 8px 12px; color: var(--fg); text-decoration: none; border: 1.5px solid var(--line); border-radius: 12px; }
+.todo li .town-grid span { color: var(--accent); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* 전화 단추 */
 .calls { display: flex; flex-direction: column; gap: 10px; }
 .call {

@@ -70,6 +70,9 @@ def run_view(browser, name, w, h, scheme):
     page.click("a:has-text('내놓는 방법 보기')"); page.wait_for_selector(".methods")
     assert "4,000원" in page.inner_text("h1"), "소파 4,000원"
     audit(page, f"{name} 소파 결과"); full("result_sofa")
+    page.click(".towns summary"); page.wait_for_selector(".town-grid a")
+    assert page.locator(".town-grid a").count() == 11 and page.locator(".town-grid a").last.get_attribute("href") == "tel:0416309611", "읍·면 전화 11개"
+    audit(page, f"{name} 읍·면 전화"); full("towns")
     page.go_back(); page.wait_for_selector(".lines"); page.go_back(); page.wait_for_selector("#addBtn")
     assert page.inner_text("#qty") == "1", "뒤로 가면 개수 화면"
     page.evaluate("localStorage.clear()")
@@ -120,11 +123,22 @@ def run_view(browser, name, w, h, scheme):
     notes.append(f"{name}: 흐름 4개 통과")
     ctx.close()
 
+def run_broken(browser):
+    """파일 하나를 못 받은 경우: 어느 파일이 빠져도 빈 화면 대신 다시 불러오기 단추가 나와야 한다."""
+    for missing in ["data/pricelist.js", "data/ask.js", "js/core.js", "js/ui.js", "js/cart.js", "js/screens-find.js", "js/screens-done.js", "js/app.js"]:
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.route(f"**/{missing}", lambda route: route.abort()); page.goto(BASE)
+        if not page.locator("button:has-text('다시 불러오기')").is_visible(): problems.append(f"{missing}를 못 받으면 안내가 없음")
+        if SHOTS and missing == "js/ui.js": page.screenshot(path=f"{SHOTS}/broken.png")
+        page.close()
+    notes.append("파일을 못 받은 경우 8가지: 안내 나옴")
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     for view in VIEWS:
         try: run_view(browser, *view)
         except Exception as err: problems.append(f"[{view[0]}] 흐름 실패: {err}")
+    run_broken(browser)
     browser.close()
 
 print("\n".join(notes))

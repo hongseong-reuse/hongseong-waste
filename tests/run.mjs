@@ -88,6 +88,12 @@ for (const ref of REF.items) ref.specs.forEach(([, fee], spec) => { if (fee !== 
 check(noPath.join() === "wallclock", "빼기 경로 없는 품목이 바뀜: " + noPath.join());
 console.log("빼기 앱 분류표에 없는 품목:", noPath.join(", ") || "없음");
 
+// 7-2) 읍·면 대표전화 11개: 홍성군 누리집 순서대로 041-630-9601 ~ 9611
+const TOWNS = ["홍성읍", "광천읍", "홍북읍", "금마면", "홍동면", "장곡면", "은하면", "결성면", "서부면", "갈산면", "구항면"];
+const towns = ctx.CONTACTS.towns;
+check(towns.map(town => town.name).join() === TOWNS.join(), "읍·면 이름과 순서");
+towns.forEach((town, i) => check(town.phone === `041-630-${9601 + i}`, `${town.name} 전화 ${town.phone}`));
+
 // 8) 인터넷 요청은 글꼴뿐: 코드에 fetch·XHR·외부 스크립트가 없다
 for (const file of ["js/core.js", "js/cart.js", "js/pics.js", "js/ui.js", "js/screens-find.js", "js/screens-pick.js", "js/screens-done.js", "js/app.js"])
   check(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(/.test(readFileSync(path.join(pub, file), "utf8")), `${file} 인터넷 요청 없음`);

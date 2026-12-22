@@ -24,8 +24,15 @@
 
   function contactsBlock() {
     const C = root.CONTACTS;
-    const towns = C.towns.filter(town => town.phone).map(town => ({ label: town.name + " 행정복지센터", phone: town.phone }));
-    return [C.county[0], C.county[2], ...C.collectors, ...towns, C.county[1]].map(c => callButton(c.label, c.phone, c.desc)).join("");
+    return [C.county[0], C.county[2], ...C.collectors, C.county[1]].map(c => callButton(c.label, c.phone, c.desc)).join("");
+  }
+
+  // 스티커를 사는 읍·면 행정복지센터 대표전화. 눌러야 펼쳐진다
+  function townsBlock() {
+    const towns = root.CONTACTS.towns.filter(town => town.phone);
+    if (!towns.length) return "";
+    return `<details class="towns"><summary>우리 읍·면 전화번호 보기</summary><div class="town-grid">${towns.map(town =>
+      `<a href="tel:${tel(town.phone)}"><b>${esc(town.name)}</b><span>${esc(town.phone)}</span></a>`).join("")}</div></details>`;
   }
 
   // 빼기 앱에서 고르는 순서(ppeggi.js). 같은 조례 물건이 여러 곳에 있으면 첫 자리, specIdx가 정해진 항목은 크기까지 맞춘다.
@@ -44,5 +51,5 @@
     return `${row.name}${label ? " · " + label : ""} · ${row.qty}${HS.unitInfo(row.id).unit}`;
   };
 
-  root.UI = { esc, tel, itemHref, priceHint, itemButton, callButton, contactsBlock, ppeggiPath, lineText };
+  root.UI = { esc, tel, itemHref, priceHint, itemButton, callButton, contactsBlock, townsBlock, ppeggiPath, lineText };
 })(window);

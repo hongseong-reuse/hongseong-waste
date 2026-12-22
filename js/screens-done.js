@@ -78,7 +78,7 @@
     }).join("");
     return `<h2 class="sub">내놓는 방법은 두 가지예요</h2><div class="methods">
       <section class="card method"><p class="kicker">방법 1</p><h3>스티커 붙이기</h3><ol class="todo">
-        <li><b>읍·면 행정복지센터에서 스티커 사기</b><span>위 물건별 금액의 스티커를 사 주세요. 모두 ${esc(HS.won(sum.total))}입니다. 이때 내놓을 날짜와 장소를 알려 주세요.</span></li>
+        <li><b>읍·면 행정복지센터에서 스티커 사기</b><span>위 물건별 금액의 스티커를 사 주세요. 모두 ${esc(HS.won(sum.total))}입니다. 이때 내놓을 날짜와 장소를 알려 주세요.</span>${UI.townsBlock()}</li>
         <li><b>물건에 붙이기</b><span>잘 보이는 곳에 붙여 주세요.</span></li>
         <li><b>정한 날 내놓기</b><span>알려 준 날짜에 정한 장소에 내놓으면 가져갑니다.</span></li></ol></section>
       <section class="card method"><p class="kicker">방법 2</p><h3>빼기 앱으로 신고하기</h3>
